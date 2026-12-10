@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedPulse NEET — Test Series & Custom Chapter-Wise Test Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-soft: #f0fdfa;
+      --primary-border: #99f6e4;
+      --physics: #2563eb;
+      --physics-soft: #eff6ff;
+      --chemistry: #d97706;
+      --chemistry-soft: #fffbeb;
+      --biology: #059669;
+      --biology-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.15s ease;
+    }
+
+    /* Top Navigation */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .brand span.sub {
+      font-weight: 600;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .nav-tab {
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-tab:hover:not(.active) { color: var(--text); }
+
+    /* Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Header Banner */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .page-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .page-desc {
+      color: var(--text-muted);
+      font-size: 0.925rem;
+      margin-top: 4px;
+    }
+
+    /* Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+    }
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text);
+    }
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Filter Pills */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Test Series Cards Grid */
+    .series-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+    }
+    .test-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .test-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .tag-full { background: var(--primary-soft); color: var(--primary); }
+    .tag-part { background: var(--purple-soft); color: var(--purple); }
+    .tag-subject { background: var(--physics-soft); color: var(--physics); }
+    .tag-pyq { background: var(--chemistry-soft); color: var(--chemistry); }
+
+    .test-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .test-syllabus {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .test-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-light);
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+    }
+    .btn-secondary:hover { background: var(--surface-subtle); }
+
+    /* Custom Test Builder Layout */
+    .builder-layout {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .builder-layout { grid-template-columns: 1fr; }
+    }
+    .subject-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .subj-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .subj-btn.active[data-subj="Physics"] { background: var(--physics-soft); color: var(--physics); border-color: #bfdbfe; }
+    .subj-btn.active[data-subj="Chemistry"] { background: var(--chemistry-soft); color: var(--chemistry); border-color: #fde68a; }
+    .subj-btn.active[data-subj="Biology"] { background: var(--biology-soft); color: var(--biology); border-color: #a7f3d0; }
+
+    .count-chip {
+      font-size: 0.74rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .chapter-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .chapter-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .chapter-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+    .chapter-item:hover { border-color: var(--border-strong); background: var(--bg); }
+    .chapter-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .chapter-item input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    .chapter-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .chapter-meta {
+      font-size: 0.76rem;
+      color: var(--text-light);
+    }
+
+    /* Builder Summary Sidebar */
+    .config-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 84px;
+    }
+    .config-group { margin-bottom: 16px; }
+    .config-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .config-input, .config-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: var(--surface);
+    }
+    .selected-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+      margin-top: 6px;
+    }
+    .mini-chip {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+
+    /* NTA CBT EXAM INTERFACE */
+    .exam-shell {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      flex-direction: column;
+    }
+    .exam-shell.active { display: flex; }
+
+    .exam-header {
+      background: #0f172a;
+      color: #fff;
+      height: 58px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .exam-title-bar {
+      font-weight: 700;
+      font-size: 0.98rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .timer-box {
+      font-family: 'JetBrains Mono', monospace;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #38bdf8;
+    }
+    .timer-box.low { color: #f87171; border-color: #ef4444; }
+
+    .exam-subbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .exam-subj-tabs { display: flex; gap: 6px; }
+    .exam-subj-tab {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+    }
+    .exam-subj-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .marking-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .marking-badge span.plus { color: var(--biology); font-weight: 700; }
+    .marking-badge span.minus { color: var(--danger); font-weight: 700; }
+
+    .exam-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      overflow: hidden;
+    }
+    @media (max-width: 860px) {
+      .exam-body { grid-template-columns: 1fr; overflow-y: auto; }
+    }
+
+    .question-pane {
+      padding: 24px 28px;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .q-num {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+    .q-chap-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .q-text {
+      font-size: 1.04rem;
+      font-weight: 500;
+      line-height: 1.65;
+      margin-bottom: 22px;
+      color: var(--text);
+    }
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      max-width: 760px;
+    }
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      text-align: left;
+      font-size: 0.96rem;
+      color: var(--text);
+      background: var(--surface);
+    }
+    .option-btn:hover { border-color: var(--border-strong); background: var(--bg); }
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 600;
+    }
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .option-btn.selected .opt-letter {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .q-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 20px;
+      margin-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+    .q-controls-left, .q-controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-save-next {
+      background: var(--biology);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 9px 16px;
+      border-radius: 8px;
+    }
+    .btn-save-next:hover { background: #047857; }
+    .btn-review {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid #ddd6fe;
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 9px 14px;
+      border-radius: 8px;
+    }
+    .btn-submit-exam {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 8px 16px;
+      border-radius: 8px;
+    }
+
+    /* NTA Question Palette Sidebar */
+    .palette-pane {
+      background: var(--bg);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 7px; }
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .st-not-visited { background: #e2e8f0; color: #334155; }
+    .st-not-answered { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .st-answered { background: #10b981; color: #fff; }
+    .st-marked { background: #7c3aed; color: #fff; border-radius: 50%; }
+    .st-ans-marked { background: #7c3aed; color: #fff; border-radius: 50%; box-shadow: inset 0 -3px 0 #10b981; }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .pal-btn {
+      height: 36px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    .pal-btn.current { outline: 2px solid #0f172a; outline-offset: 1px; }
+
+    /* Scorecard & Solutions */
+    .score-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .score-box {
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .sol-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .sol-card.correct { border-left: 4px solid var(--biology); }
+    .sol-card.wrong { border-left: 4px solid var(--danger); }
+    .sol-card.skipped { border-left: 4px solid var(--text-light); }
+    .explanation-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      font-size: 0.88rem;
+      color: #115e59;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">M+</div>
+      <span>MedPulse</span>
+      <span class="sub">NEET UG 2026</span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-view="series">Test Series</button>
+      <button class="nav-tab" data-view="builder">Make Your Own Test</button>
+      <button class="nav-tab" data-view="analytics">Analytics & History</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: CURATED TEST SERIES -->
+    <section id="view-series" class="view active">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Relevant NEET UG Test Series</h1>
+          <p class="page-desc">NCERT line-by-line mock tests modeled on the latest NTA pattern (+4 / -1 marking).</p>
+        </div>
+        <button class="btn-secondary" onclick="switchView('builder')">+ Build Custom Chapter Test</button>
+      </div>
+
+      <div class="stats-strip" id="overview-stats"></div>
+
+      <div class="filter-row" id="series-filters">
+        <button class="pill active" data-filter="ALL">All Tests</button>
+        <button class="pill" data-filter="FULL">Full Syllabus Mocks</button>
+        <button class="pill" data-filter="PART">Part Syllabus</button>
+        <button class="pill" data-filter="SUBJECT">Subject Sprints</button>
+        <button class="pill" data-filter="PYQ">High-Yield PYQ</button>
+      </div>
+
+      <div class="series-grid" id="series-grid"></div>
+    </section>
+
+    <!-- VIEW 2: CUSTOM CHAPTER-WISE TEST BUILDER -->
+    <section id="view-builder" class="view">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Make Your Own Test</h1>
+          <p class="page-desc">Select only the chapters you have completed to generate a targeted NTA-style practice test.</p>
+        </div>
+      </div>
+
+      <div class="builder-layout">
+        <div class="chapter-panel">
+          <div class="subject-tabs">
+            <button class="subj-btn active" data-subj="Physics" onclick="selectBuilderSubject('Physics')">
+              Physics <span class="count-chip" id="cnt-Physics">0</span>
+            </button>
+            <button class="subj-btn" data-subj="Chemistry" onclick="selectBuilderSubject('Chemistry')">
+              Chemistry <span class="count-chip" id="cnt-Chemistry">0</span>
+            </button>
+            <button class="subj-btn" data-subj="Biology" onclick="selectBuilderSubject('Biology')">
+              Biology <span class="count-chip" id="cnt-Biology">0</span>
+            </button>
+          </div>
+
+          <div class="chapter-toolbar">
+            <span style="font-size:0.86rem; font-weight:700; color:var(--text-muted);" id="builder-subj-heading">Physics Chapters (Class 11 & 12)</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="toggleAllChapters(true)">Select All</button>
+              <button class="btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="toggleAllChapters(false)">Clear</button>
+            </div>
+          </div>
+
+          <div class="chapter-grid" id="chapter-list"></div>
+        </div>
+
+        <aside class="config-card">
+          <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:14px;">Test Configuration</h3>
+
+          <div class="config-group">
+            <label class="config-label">Test Name</label>
+            <input type="text" id="custom-test-name" class="config-input" value="My Custom Syllabus Test" />
+          </div>
+
+          <div class="config-group">
+            <label class="config-label">Number of Questions</label>
+            <select id="custom-q-count" class="config-select" onchange="syncCustomDuration()">
+              <option value="15">15 Questions (Quick Drill)</option>
+              <option value="30" selected>30 Questions (Standard Practice)</option>
+              <option value="45">45 Questions (Subject Mini-Mock)</option>
+              <option value="90">90 Questions (Half-Length Mock)</option>
+              <option value="180">180 Questions (Full NEET Simulation)</option>
+            </select>
+          </div>
+
+          <div class="config-group">
+            <label class="config-label">Duration (Minutes)</label>
+            <input type="number" id="custom-duration" class="config-input" value="35" min="5" max="200" />
+          </div>
+
+          <div class="config-group">
+            <label class="config-label">Selected Chapters (<span id="total-selected-chaps">0</span>)</label>
+            <div class="selected-chips" id="selected-chips-box">
+              <span style="font-size:0.8rem; color:var(--text-light);">No chapters selected yet.</span>
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="startCustomTest()">Start Custom CBT Test →</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ANALYTICS & SCORECARD -->
+    <section id="view-analytics" class="view">
+      <div id="result-detail-container"></div>
+
+      <div class="page-header" style="margin-top:10px;">
+        <div>
+          <h2 class="page-title">Attempt History & Performance</h2>
+          <p class="page-desc">Review past scores, accuracy rates, and NCERT explanations.</p>
+        </div>
+        <button class="btn-secondary" onclick="clearHistory()">Reset History</button>
+      </div>
+      <div id="history-list"></div>
+    </section>
+  </main>
+
+  <!-- FULLSCREEN NTA CBT EXAM INTERFACE -->
+  <div class="exam-shell" id="exam-shell">
+    <div class="exam-header">
+      <div class="exam-title-bar" id="exam-title-display">NEET Mock Test</div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="timer-box" id="exam-timer">00:00:00</div>
+        <button class="btn-submit-exam" onclick="confirmSubmitExam()">Submit Test</button>
+      </div>
+    </div>
+
+    <div class="exam-subbar">
+      <div class="exam-subj-tabs" id="exam-subj-tabs"></div>
+      <div class="marking-badge">Marking Scheme: <span class="plus">+4</span> Correct | <span class="minus">-1</span> Incorrect</div>
+    </div>
+
+    <div class="exam-body">
+      <div class="question-pane">
+        <div>
+          <div class="q-header">
+            <span class="q-num" id="q-number-label">Question 1 of 30</span>
+            <span class="q-chap-tag" id="q-chapter-label">Physics • Electrostatics</span>
+          </div>
+          <div class="q-text" id="q-text-display"></div>
+          <div class="options-list" id="q-options-list"></div>
+        </div>
+
+        <div class="q-controls">
+          <div class="q-controls-left">
+            <button class="btn-save-next" onclick="saveAndNext()">Save & Next</button>
+            <button class="btn-review" onclick="markForReviewAndNext()">Mark for Review & Next</button>
+            <button class="btn-secondary" onclick="clearResponse()">Clear Response</button>
+          </div>
+          <div class="q-controls-right">
+            <button class="btn-secondary" onclick="prevQuestion()">← Previous</button>
+            <button class="btn-secondary" onclick="nextQuestion()">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="palette-pane">
+        <div class="legend-grid">
+          <div class="legend-item"><span class="dot st-answered" id="leg-ans">0</span> Answered</div>
+          <div class="legend-item"><span class="dot st-not-answered" id="leg-not-ans">0</span> Not Answered</div>
+          <div class="legend-item"><span class="dot st-not-visited" id="leg-not-vis">0</span> Not Visited</div>
+          <div class="legend-item"><span class="dot st-marked" id="leg-mark">0</span> Marked</div>
+        </div>
+
+        <div>
+          <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">Question Palette</div>
+          <div class="palette-grid" id="palette-grid"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SYLLABUS & CURATED NCERT QUESTION BANK
+    // =========================================================================
+    const SYLLABUS = {
+      Physics: [
+        "Units & Measurements", "Kinematics", "Laws of Motion", "Work, Energy & Power",
+        "Rotational Motion", "Gravitation", "Thermodynamics & KTG", "Oscillations & Waves",
+        "Electrostatics", "Current Electricity", "Magnetic Effects of Current",
+        "EMI & Alternating Current", "Ray & Wave Optics", "Modern Physics & Semiconductors"
+      ],
+      Chemistry: [
+        "Some Basic Concepts of Chemistry", "Atomic Structure", "Chemical Bonding",
+        "Thermodynamics (Chem)", "Equilibrium", "Redox & Electrochemistry",
+        "Chemical Kinetics", "Solutions", "Coordination Compounds",
+        "d- and f-Block Elements", "GOC & Hydrocarbons", "Haloalkanes & Alcohols",
+        "Aldehydes, Ketones & Carboxylic Acids", "Biomolecules"
+      ],
+      Biology: [
+        "The Living World & Biological Classification", "Plant & Animal Kingdom",
+        "Morphology & Anatomy of Flowering Plants", "Cell: The Unit of Life & Cell Cycle",
+        "Photosynthesis & Respiration in Plants", "Human Physiology (Digestion, Breathing, Circulation)",
+        "Neural & Chemical Coordination", "Sexual Reproduction in Flowering Plants",
+        "Human Reproduction & Reproductive Health", "Principles of Inheritance & Molecular Basis",
+        "Evolution", "Human Health & Disease", "Biotechnology: Principles & Applications",
+        "Ecology & Environment"
+      ]
+    };
+
+    const QUESTION_BANK = [
+      // PHYSICS
+      { id: "P1", subject: "Physics", chapter: "Units & Measurements", q: "If force (F), velocity (V) and time (T) are taken as fundamental units, what are the dimensions of mass?", opts: ["[F V T⁻¹]", "[F V T⁻²]", "[F V⁻¹ T⁻¹]", "[F V⁻¹ T]"], ans: 3, exp: "Mass m = F / a = F / (V / T) = [F V⁻¹ T]." },
+      { id: "P2", subject: "Physics", chapter: "Kinematics", q: "A ball is thrown vertically upwards with velocity 20 m/s from the top of a tower 25 m high. How long will it take to hit the ground? (g = 10 m/s²)", opts: ["3 s", "4 s", "5 s", "6 s"], ans: 2, exp: "Using s = ut + ½at²: -25 = 20t - 5t² => t² - 4t - 5 = 0 => (t - 5)(t + 1) = 0 => t = 5 s." },
+      { id: "P3", subject: "Physics", chapter: "Laws of Motion", q: "A block of mass 4 kg rests on a rough horizontal surface with coefficient of static friction μs = 0.5. If a horizontal force of 15 N is applied, the frictional force acting on the block is (g = 10 m/s²):", opts: ["20 N", "15 N", "10 N", "Zero"], ans: 1, exp: "Limiting friction f_max = μs·N = 0.5 × 40 = 20 N. Since applied force (15 N) < f_max, static friction equals applied force = 15 N." },
+      { id: "P4", subject: "Physics", chapter: "Work, Energy & Power", q: "If the kinetic energy of a body increases by 300%, by what percentage will its linear momentum increase?", opts: ["100%", "150%", "200%", "300%"], ans: 0, exp: "K' = K + 3K = 4K. Since p ∝ √K, p' = 2p, which is a 100% increase." },
+      { id: "P5", subject: "Physics", chapter: "Rotational Motion", q: "The ratio of radii of gyration of a circular disc to a circular ring of the same mass and radius about a tangential axis in their plane is:", opts: ["√5 : √6", "1 : √2", "√3 : 2", "2 : √3"], ans: 0, exp: "I_disc(tangent in plane) = (5/4)MR² => k_disc = (√5/2)R. I_ring(tangent in plane) = (3/2)MR² => k_ring = √(3/2)R. Ratio = √5 : √6." },
+      { id: "P6", subject: "Physics", chapter: "Gravitation", q: "At what height above the Earth's surface does the acceleration due to gravity reduce to 25% of its value on the surface? (R = radius of Earth)", opts: ["R / 2", "R", "2R", "3R"], ans: 1, exp: "g' = g [R / (R + h)]² = g/4 => R / (R + h) = 1/2 => h = R." },
+      { id: "P7", subject: "Physics", chapter: "Thermodynamics & KTG", q: "An ideal monoatomic gas undergoes an adiabatic expansion in which its volume becomes 8 times its initial volume. The ratio of final pressure to initial pressure is:", opts: ["1 : 16", "1 : 32", "1 : 8", "1 : 64"], ans: 1, exp: "For monoatomic gas, γ = 5/3. P₂/P₁ = (V₁/V₂)^γ = (1/8)^(5/3) = (1/2)^5 = 1/32." },
+      { id: "P8", subject: "Physics", chapter: "Oscillations & Waves", q: "A simple pendulum has a time period T in air. When completely immersed in a non-viscous liquid of density 1/4th that of the bob, its new time period becomes:", opts: ["(2 / √3) T", "(√3 / 2) T", "2 T", "T / 2"], ans: 0, exp: "g_eff = g(1 - ρ_l/ρ_b) = g(1 - 1/4) = 3g/4. Since T ∝ 1/√g_eff, T' = T / √(3/4) = (2/√3)T." },
+      { id: "P9", subject: "Physics", chapter: "Electrostatics", q: "Two point charges +4q and -q are placed at distance d apart. Where should a third charge be placed on the line joining them so that it remains in equilibrium?", opts: ["At distance d from -q on the side away from +4q", "At distance d/2 between them", "At distance 2d from +4q between them", "At distance d/3 from -q"], ans: 0, exp: "Equilibrium lies outside the charges closer to the smaller magnitude charge (-q). Let distance from -q be x: 4q/(d+x)² = q/x² => 2x = d + x => x = d." },
+      { id: "P10", subject: "Physics", chapter: "Current Electricity", q: "A wire of resistance 16 Ω is melted and drawn into a wire of half its original length. What is the new resistance of the wire?", opts: ["4 Ω", "8 Ω", "2 Ω", "1 Ω"], ans: 0, exp: "Volume remains constant, so R ∝ L². If L' = L/2, then R' = R/4 = 16/4 = 4 Ω." },
+      { id: "P11", subject: "Physics", chapter: "Magnetic Effects of Current", q: "A proton and an alpha particle enter a uniform magnetic field perpendicularly with the same kinetic energy. The ratio of radii of their circular paths (r_p : r_α) is:", opts: ["1 : 1", "1 : 2", "2 : 1", "1 : 4"], ans: 0, exp: "r = √(2mK) / (qB). For proton: √(m)/e. For alpha: √(4m)/(2e) = 2√m / 2e = √m/e. Thus r_p : r_α = 1 : 1." },
+      { id: "P12", subject: "Physics", chapter: "EMI & Alternating Current", q: "In a series LCR circuit at resonance, the phase difference between the applied voltage and circuit current is:", opts: ["π / 2", "π / 4", "Zero", "π"], ans: 2, exp: "At resonance, X_L = X_C, so impedance Z = R (purely resistive) and phase difference φ = 0." },
+      { id: "P13", subject: "Physics", chapter: "Ray & Wave Optics", q: "In Young's double-slit experiment, if the slit separation is halved and the distance between the slits and screen is doubled, the fringe width becomes:", opts: ["2 times", "4 times", "Half", "Unchanged"], ans: 1, exp: "Fringe width β = λD/d. With D' = 2D and d' = d/2, β' = λ(2D)/(d/2) = 4β." },
+      { id: "P14", subject: "Physics", chapter: "Modern Physics & Semiconductors", q: "The de Broglie wavelength of an electron accelerated through a potential difference of 100 V is approximately:", opts: ["1.227 Å", "12.27 Å", "0.1227 Å", "2.45 Å"], ans: 0, exp: "λ = 12.27 / √V Å = 12.27 / √100 = 1.227 Å." },
+
+      // CHEMISTRY
+      { id: "C1", subject: "Chemistry", chapter: "Some Basic Concepts of Chemistry", q: "Which of the following contains the maximum number of molecules?", opts: ["1 g CO₂", "1 g N₂", "1 g H₂", "1 g CH₄"], ans: 2, exp: "Number of moles = mass / molar mass. H₂ has the lowest molar mass (2 g/mol), so 1 g H₂ has 0.5 mol = 3.011 × 10²³ molecules." },
+      { id: "C2", subject: "Chemistry", chapter: "Atomic Structure", q: "Which set of quantum numbers (n, l, m, s) is NOT permissible according to quantum mechanical rules?", opts: ["n=3, l=2, m=-2, s=+½", "n=4, l=0, m=0, s=-½", "n=3, l=3, m=-1, s=+½", "n=2, l=1, m=0, s=-½"], ans: 2, exp: "Azimuthal quantum number l can only take values from 0 to (n - 1). For n = 3, l = 3 is invalid." },
+      { id: "C3", subject: "Chemistry", chapter: "Chemical Bonding", q: "Which of the following species has a square planar molecular geometry?", opts: ["SF₄", "XeF₄", "BF₄⁻", "NH₄⁺"], ans: 1, exp: "XeF₄ has 4 bond pairs and 2 lone pairs (sp³d² hybridization), resulting in a square planar shape." },
+      { id: "C4", subject: "Chemistry", chapter: "Thermodynamics (Chem)", q: "For a spontaneous process at all temperatures, the signs of ΔH and ΔS must be respectively:", opts: ["+ and -", "- and +", "- and -", "+ and +"], ans: 1, exp: "ΔG = ΔH - TΔS. When ΔH < 0 and ΔS > 0, ΔG is negative at every temperature." },
+      { id: "C5", subject: "Chemistry", chapter: "Equilibrium", q: "What is the pH of a 10⁻⁸ M aqueous solution of HCl at 25°C?", opts: ["8.0", "6.0", "6.98", "7.02"], ans: 2, exp: "Considering H⁺ from auto-ionization of water (10⁻⁷ M), total [H⁺] ≈ 1.1 × 10⁻⁷ M => pH = -log(1.1 × 10⁻⁷) ≈ 6.96–6.98 (slightly acidic)." },
+      { id: "C6", subject: "Chemistry", chapter: "Redox & Electrochemistry", q: "How many Faradays of electricity are required to reduce 1 mole of MnO₄⁻ ions to Mn²⁺ in acidic medium?", opts: ["1 F", "3 F", "5 F", "7 F"], ans: 2, exp: "MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O. 5 moles of electrons = 5 Faradays." },
+      { id: "C7", subject: "Chemistry", chapter: "Chemical Kinetics", q: "The half-life of a first-order reaction is 20 minutes. How much time is required for 75% completion of the reaction?", opts: ["30 min", "40 min", "60 min", "80 min"], ans: 1, exp: "75% completion means 25% (1/4th) remains, which takes 2 half-lives = 2 × 20 = 40 minutes." },
+      { id: "C8", subject: "Chemistry", chapter: "Solutions", q: "Which aqueous solution will exhibit the highest boiling point elevation (assuming 100% dissociation)?", opts: ["0.1 M Glucose", "0.1 M NaCl", "0.1 M CaCl₂", "0.1 M Al₂(SO₄)₃"], ans: 3, exp: "ΔTb = i·Kb·m. Al₂(SO₄)₃ gives i = 5 ions per formula unit, producing the highest effective molality." },
+      { id: "C9", subject: "Chemistry", chapter: "Coordination Compounds", q: "The IUPAC name of K₃[Fe(C₂O₄)₃] is:", opts: ["Potassium trioxalatoferrate(III)", "Potassium tris(oxalato)iron(III)", "Tripotassium trioxalatoferrate(II)", "Potassium trioxalatoferrate(II)"], ans: 0, exp: "Oxalate (C₂O₄²⁻) has -2 charge. 3(+1) + x + 3(-2) = 0 => x = +3. Hence Potassium trioxalatoferrate(III)." },
+      { id: "C10", subject: "Chemistry", chapter: "d- and f-Block Elements", q: "Which of the following transition metal ions is colorless in aqueous solution?", opts: ["Ti³⁺", "V³⁺", "Sc³⁺", "Fe²⁺"], ans: 2, exp: "Sc³⁺ has a 3d⁰ configuration with no unpaired d-electrons, so d–d transitions do not occur." },
+      { id: "C11", subject: "Chemistry", chapter: "GOC & Hydrocarbons", q: "Which of the following carbocations is the most stable?", opts: ["CH₃⁺", "(CH₃)₂CH⁺", "(CH₃)₃C⁺", "CH₃CH₂⁺"], ans: 2, exp: "Tertiary butyl carbocation (CH₃)₃C⁺ is stabilized by 9 α-hydrogens (hyperconjugation) and +I effect of three methyl groups." },
+      { id: "C12", subject: "Chemistry", chapter: "Haloalkanes & Alcohols", q: "Lucas reagent (conc. HCl + anhydrous ZnCl₂) reacts instantaneously at room temperature with:", opts: ["1-Butanol", "2-Butanol", "2-Methylpropan-2-ol", "Methanol"], ans: 2, exp: "2-Methylpropan-2-ol is a tertiary (3°) alcohol, forming a stable 3° carbocation and immediate turbidity." },
+      { id: "C13", subject: "Chemistry", chapter: "Aldehydes, Ketones & Carboxylic Acids", q: "Which compound does NOT undergo Aldol condensation?", opts: ["Ethanal", "Propanone", "Benzaldehyde", "Propanal"], ans: 2, exp: "Benzaldehyde (C₆H₅CHO) lacks α-hydrogen atoms and therefore undergoes Cannizzaro reaction instead of Aldol condensation." },
+      { id: "C14", subject: "Chemistry", chapter: "Biomolecules", q: "Which nitrogenous base is present in RNA but absent in DNA?", opts: ["Adenine", "Guanine", "Cytosine", "Uracil"], ans: 3, exp: "RNA contains Uracil (U) in place of Thymine (T) found in DNA." },
+
+      // BIOLOGY
+      { id: "B1", subject: "Biology", chapter: "The Living World & Biological Classification", q: "Viroids differ from viruses in having:", opts: ["DNA molecules without protein coat", "RNA molecules with protein coat", "RNA molecules without protein coat", "DNA molecules with protein coat"], ans: 2, exp: "NCERT Class 11 Ch. 2: Discovered by T.O. Diener, viroids are free low-molecular-weight infectious RNA lacking a protein coat." },
+      { id: "B2", subject: "Biology", chapter: "Plant & Animal Kingdom", q: "Metagenesis (alternation of generation between polyp and medusa) is observed in:", opts: ["Hydra", "Adamsia", "Obelia", "Aurelia"], ans: 2, exp: "NCERT Class 11 Ch. 4: Obelia exhibits metagenesis—polyps produce medusae asexually and medusae form polyps sexually." },
+      { id: "B3", subject: "Biology", chapter: "Morphology & Anatomy of Flowering Plants", q: "Casparian strips are characteristic suberin thickenings found in the cells of:", opts: ["Pericycle", "Endodermis", "Epidermis", "Cortex"], ans: 1, exp: "NCERT Class 11 Ch. 6: Tangential and radial walls of root endodermal cells contain water-impermeable suberin called Casparian strips." },
+      { id: "B4", subject: "Biology", chapter: "Cell: The Unit of Life & Cell Cycle", q: "Crossing over between non-sister chromatids of homologous chromosomes takes place during which substage of Prophase I?", opts: ["Leptotene", "Zygotene", "Pachytene", "Diplotene"], ans: 2, exp: "NCERT Class 11 Ch. 10: Crossing over mediated by the enzyme recombinase occurs during Pachytene." },
+      { id: "B5", subject: "Biology", chapter: "Photosynthesis & Respiration in Plants", q: "In C₄ plants, the primary CO₂ acceptor and the enzyme catalyzing fixation in mesophyll cells are respectively:", opts: ["RuBP and RuBisCO", "PEP and PEPcase", "OAA and PEPcase", "PGA and RuBisCO"], ans: 1, exp: "NCERT Class 11 Ch. 13: Phosphoenolpyruvate (PEP, 3-carbon) accepts CO₂ in mesophyll cells via PEP carboxylase (PEPcase)." },
+      { id: "B6", subject: "Biology", chapter: "Human Physiology (Digestion, Breathing, Circulation)", q: "Which of the following conditions favors the dissociation of oxygen from oxyhemoglobin in body tissues?", opts: ["High pO₂, low pCO₂", "Low pO₂, high pCO₂, high H⁺ concentration", "High pH and low temperature", "Low pCO₂ and high pH"], ans: 1, exp: "NCERT Class 11 Ch. 17: Low pO₂, high pCO₂, high [H⁺] (low pH), and higher temperature shift the curve right, promoting O₂ release." },
+      { id: "B7", subject: "Biology", chapter: "Neural & Chemical Coordination", q: "Which hormone is responsible for ovulation and maintenance of corpus luteum in human females?", opts: ["FSH", "LH", "Prolactin", "Oxytocin"], ans: 1, exp: "NCERT Class 11 Ch. 22 & Class 12 Ch. 3: Rapid secretion of LH (LH surge) triggers rupture of Graafian follicle and ovulation." },
+      { id: "B8", subject: "Biology", chapter: "Sexual Reproduction in Flowering Plants", q: "A typical angiosperm embryo sac at maturity is:", opts: ["8-nucleate and 8-celled", "7-nucleate and 8-celled", "8-nucleate and 7-celled", "7-nucleate and 7-celled"], ans: 2, exp: "NCERT Class 12 Ch. 2: Contains 3 antipodals, 1 central cell (2 polar nuclei), 1 egg cell, and 2 synergids = 7 cells, 8 nuclei." },
+      { id: "B9", subject: "Biology", chapter: "Human Reproduction & Reproductive Health", q: "Which of the following is a hormone-releasing intrauterine device (IUD)?", opts: ["Lippes loop", "CuT", "Multiload 375", "LNG-20"], ans: 3, exp: "NCERT Class 12 Ch. 4: Progestasert and LNG-20 are hormone-releasing IUDs that make the uterus unsuitable for implantation." },
+      { id: "B10", subject: "Biology", chapter: "Principles of Inheritance & Molecular Basis", q: "In lac operon of E. coli, the 'i' gene codes for:", opts: ["Inducer of the operon", "Repressor protein of the operon", "β-galactosidase", "Permease"], ans: 1, exp: "NCERT Class 12 Ch. 6: The 'i' gene (inhibitor) constitutively synthesizes the repressor protein that binds to the operator." },
+      { id: "B11", subject: "Biology", chapter: "Evolution", q: "Analogous organs arise as a result of:", opts: ["Divergent evolution", "Convergent evolution", "Genetic drift", "Adaptive radiation"], ans: 1, exp: "NCERT Class 12 Ch. 7: Different structures evolving for the same function (e.g., wings of butterfly and birds) reflect convergent evolution." },
+      { id: "B12", subject: "Biology", chapter: "Human Health & Disease", q: "Which class of antibodies is abundant in colostrum and protects the newborn infant?", opts: ["IgG", "IgM", "IgA", "IgE"], ans: 2, exp: "NCERT Class 12 Ch. 8: Yellowish colostrum secreted during initial days of lactation is rich in IgA antibodies (passive immunity)." },
+      { id: "B13", subject: "Biology", chapter: "Biotechnology: Principles & Applications", q: "In gel electrophoresis, separated DNA fragments can be visualized only after staining with ethidium bromide followed by exposure to:", opts: ["Infrared radiation", "UV radiation", "X-rays", "Visible blue light"], ans: 1, exp: "NCERT Class 12 Ch. 11: Ethidium bromide-stained DNA appears as bright orange bands under UV light." },
+      { id: "B14", subject: "Biology", chapter: "Ecology & Environment", q: "In a logistic population growth curve (dN/dt = rN[(K - N)/K]), the asymptote is obtained when:", opts: ["K > N", "K < N", "K = N", "r = 0"], ans: 2, exp: "NCERT Class 12 Ch. 13: When population density N reaches carrying capacity K, (K - N)/K = 0 and dN/dt = 0." }
+    ];
+
+    // =========================================================================
+    // 2. CURATED NEET TEST SERIES CATALOG
+    // =========================================================================
+    const CURATED_SERIES = [
+      {
+        id: "TS-01",
+        category: "FULL",
+        tagLabel: "Full Syllabus Mock",
+        tagClass: "tag-full",
+        title: "All-India NEET UG Mock Test #01 (NTA Pattern)",
+        syllabus: "Complete Class 11 & 12 NCERT Physics, Chemistry, Botany & Zoology.",
+        qCount: 42,
+        duration: 45,
+        filterFn: () => [...QUESTION_BANK]
+      },
+      {
+        id: "TS-02",
+        category: "PART",
+        tagLabel: "Part Syllabus • Class 11",
+        tagClass: "tag-part",
+        title: "Class 11 Foundation Grand Test",
+        syllabus: "Mechanics, Thermodynamics, Chemical Bonding, Equilibrium, Cell & Human Physiology.",
+        qCount: 22,
+        duration: 25,
+        filterFn: () => QUESTION_BANK.filter(q => [
+          "Units & Measurements", "Kinematics", "Laws of Motion", "Work, Energy & Power",
+          "Rotational Motion", "Gravitation", "Thermodynamics & KTG", "Oscillations & Waves",
+          "Some Basic Concepts of Chemistry", "Atomic Structure", "Chemical Bonding",
+          "Thermodynamics (Chem)", "Equilibrium", "GOC & Hydrocarbons",
+          "The Living World & Biological Classification", "Plant & Animal Kingdom",
+          "Morphology & Anatomy of Flowering Plants", "Cell: The Unit of Life & Cell Cycle",
+          "Photosynthesis & Respiration in Plants", "Human Physiology (Digestion, Breathing, Circulation)",
+          "Neural & Chemical Coordination"
+        ].includes(q.chapter))
+      },
+      {
+        id: "TS-03",
+        category: "PART",
+        tagLabel: "Part Syllabus • Class 12",
+        tagClass: "tag-part",
+        title: "Class 12 High-Weightage Target Test",
+        syllabus: "Electrodynamics, Optics, Modern Physics, Organic Chemistry, Genetics, Biotech & Ecology.",
+        qCount: 20,
+        duration: 25,
+        filterFn: () => QUESTION_BANK.filter(q => [
+          "Electrostatics", "Current Electricity", "Magnetic Effects of Current",
+          "EMI & Alternating Current", "Ray & Wave Optics", "Modern Physics & Semiconductors",
+          "Redox & Electrochemistry", "Chemical Kinetics", "Solutions", "Coordination Compounds",
+          "d- and f-Block Elements", "Haloalkanes & Alcohols", "Aldehydes, Ketones & Carboxylic Acids", "Biomolecules",
+          "Sexual Reproduction in Flowering Plants", "Human Reproduction & Reproductive Health",
+          "Principles of Inheritance & Molecular Basis", "Evolution", "Human Health & Disease",
+          "Biotechnology: Principles & Applications", "Ecology & Environment"
+        ].includes(q.chapter))
+      },
+      {
+        id: "TS-04",
+        category: "SUBJECT",
+        tagLabel: "Biology 360 Sprint",
+        tagClass: "tag-subject",
+        title: "NCERT Biology Line-by-Line Master Test",
+        syllabus: "All 14 high-yield NCERT Biology units covering Botany & Zoology.",
+        qCount: 14,
+        duration: 15,
+        filterFn: () => QUESTION_BANK.filter(q => q.subject === "Biology")
+      },
+      {
+        id: "TS-05",
+        category: "SUBJECT",
+        tagLabel: "Physics Numericals",
+        tagClass: "tag-subject",
+        title: "Physics Formula & Concept Booster",
+        syllabus: "High-frequency NEET numericals across Mechanics, Electrodynamics & Modern Physics.",
+        qCount: 14,
+        duration: 20,
+        filterFn: () => QUESTION_BANK.filter(q => q.subject === "Physics")
+      },
+      {
+        id: "TS-06",
+        category: "PYQ",
+        tagLabel: "High-Yield PYQ",
+        tagClass: "tag-pyq",
+        title: "Most Repeated NEET Concepts (2016–2025)",
+        syllabus: "Curated rank-decider questions from Physical, Organic & Inorganic Chemistry + Physics.",
+        qCount: 28,
+        duration: 30,
+        filterFn: () => QUESTION_BANK.filter(q => q.subject === "Chemistry" || q.subject === "Physics")
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & STORAGE
+    // =========================================================================
+    let activeBuilderSubject = "Physics";
+    const selectedChapters = {
+      Physics: new Set(["Electrostatics", "Current Electricity"]),
+      Chemistry: new Set(["Chemical Bonding", "Equilibrium"]),
+      Biology: new Set(["Cell: The Unit of Life & Cell Cycle", "Principles of Inheritance & Molecular Basis"])
+    };
+
+    let examState = null;
+    let timerInterval = null;
+
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem("medpulse_neet_history") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(entry) {
+      const list = getHistory();
+      list.unshift(entry);
+      localStorage.setItem("medpulse_neet_history", JSON.stringify(list.slice(0, 30)));
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & OVERVIEW RENDERING
+    // =========================================================================
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    function switchView(viewName) {
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === viewName));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${viewName}`));
+      if (viewName === "series") renderOverview();
+      if (viewName === "builder") renderBuilder();
+      if (viewName === "analytics") renderHistory();
+    }
+
+    function renderOverview() {
+      const history = getHistory();
+      const totalTests = history.length;
+      const avgScore = totalTests
+        ? Math.round(history.reduce((s, h) => s + h.percentage, 0) / totalTests)
+        : 0;
+      const bestScore = totalTests
+        ? Math.max(...history.map(h => h.score))
+        : 0;
+
+      document.getElementById("overview-stats").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Tests Attempted</div>
+          <div class="stat-val">${totalTests}</div>
+          <div class="stat-sub">Custom + Curated Mocks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Average Accuracy</div>
+          <div class="stat-val">${avgScore}%</div>
+          <div class="stat-sub">Across attempted questions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Highest Score</div>
+          <div class="stat-val">${bestScore}</div>
+          <div class="stat-sub">+4 / -1 NTA Marking</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Syllabus Ready</div>
+          <div class="stat-val">${Object.values(selectedChapters).reduce((a, b) => a + b.size, 0)} / 42</div>
+          <div class="stat-sub">Chapters marked completed</div>
+        </div>
+      `;
+    }
+
+    function renderSeriesCards(filter = "ALL") {
+      const grid = document.getElementById("series-grid");
+      const filtered = filter === "ALL" ? CURATED_SERIES : CURATED_SERIES.filter(t => t.category === filter);
+
+      grid.innerHTML = filtered.map(test => {
+        const qs = test.filterFn();
+        return `
+          <div class="test-card">
+            <div>
+              <div class="badge-row">
+                <span class="tag ${test.tagClass}">${test.tagLabel}</span>
+                <span style="font-size:0.78rem; font-weight:700; color:var(--text-light);">${test.id}</span>
+              </div>
+              <h3 class="test-title">${test.title}</h3>
+              <p class="test-syllabus">${test.syllabus}</p>
+            </div>
+            <div>
+              <div class="test-meta" style="margin-bottom:14px;">
+                <span>📝 ${qs.length} Questions</span>
+                <span>⏱ ${test.duration} Mins</span>
+                <span>🎯 ${qs.length * 4} Marks</span>
+              </div>
+              <button class="btn-primary" onclick="launchCuratedTest('${test.id}')">Attempt Test →</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("series-filters").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("pill")) return;
+      document.querySelectorAll("#series-filters .pill").forEach(p => p.classList.remove("active"));
+      e.target.classList.add("active");
+      renderSeriesCards(e.target.dataset.filter);
+    });
+
+    // =========================================================================
+    // 5. CUSTOM CHAPTER TEST BUILDER
+    // =========================================================================
+    function selectBuilderSubject(subj) {
+      activeBuilderSubject = subj;
+      document.querySelectorAll(".subj-btn").forEach(b => b.classList.toggle("active", b.dataset.subj === subj));
+      document.getElementById("builder-subj-heading").textContent = `${subj} Chapters (NCERT Class 11 & 12)`;
+      renderBuilder();
+    }
+
+    function toggleChapter(subj, chap) {
+      if (selectedChapters[subj].has(chap)) {
+        selectedChapters[subj].delete(chap);
+      } else {
+        selectedChapters[subj].add(chap);
+      }
+      renderBuilder();
+    }
+
+    function toggleAllChapters(selectAll) {
+      const list = SYLLABUS[activeBuilderSubject];
+      if (selectAll) {
+        list.forEach(c => selectedChapters[activeBuilderSubject].add(c));
+      } else {
+        selectedChapters[activeBuilderSubject].clear();
+      }
+      renderBuilder();
+    }
+
+    function syncCustomDuration() {
+      const qCount = parseInt(document.getElementById("custom-q-count").value, 10);
+      document.getElementById("custom-duration").value = Math.max(10, Math.round(qCount * 1.1));
+    }
+
+    function renderBuilder() {
+      ["Physics", "Chemistry", "Biology"].forEach(s => {
+        document.getElementById(`cnt-${s}`).textContent = selectedChapters[s].size;
+      });
+
+      const chapters = SYLLABUS[activeBuilderSubject];
+      const container = document.getElementById("chapter-list");
+      container.innerHTML = chapters.map(chap => {
+        const isChecked = selectedChapters[activeBuilderSubject].has(chap);
+        return `
+          <label class="chapter-item ${isChecked ? "selected" : ""}">
+            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleChapter('${activeBuilderSubject}', '${chap.replace(/'/g, "\'")}')" />
+            <div>
+              <div class="chapter-name">${chap}</div>
+              <div class="chapter-meta">NCERT High-Yield MCQs</div>
+            </div>
+          </label>
+        `;
+      }).join("");
+
+      const allSelected = [];
+      Object.entries(selectedChapters).forEach(([subj, set]) => {
+        set.forEach(c => allSelected.push({ subj, chap: c }));
+      });
+
+      document.getElementById("total-selected-chaps").textContent = allSelected.length;
+      const chipsBox = document.getElementById("selected-chips-box");
+      if (allSelected.length === 0) {
+        chipsBox.innerHTML = `<span style="font-size:0.8rem; color:var(--text-light);">Select at least one completed chapter.</span>`;
+      } else {
+        chipsBox.innerHTML = allSelected.map(item => `<span class="mini-chip">${item.chap}</span>`).join("");
+      }
+    }
+
+    function startCustomTest() {
+      const chosen = [];
+      Object.entries(selectedChapters).forEach(([subj, set]) => {
+        set.forEach(chap => chosen.push({ subj, chap }));
+      });
+
+      if (chosen.length === 0) {
+        alert("Please select at least one completed chapter to build your test.");
+        return;
+      }
+
+      const desiredCount = parseInt(document.getElementById("custom-q-count").value, 10);
+      const durationMins = parseInt(document.getElementById("custom-duration").value, 10) || 30;
+      const testName = document.getElementById("custom-test-name").value.trim() || "Custom Chapter Test";
+
+      // Gather matching questions from bank
+      let pool = QUESTION_BANK.filter(item =>
+        selectedChapters[item.subject] && selectedChapters[item.subject].has(item.chapter)
+      );
+
+      // Shuffle helper
+      const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+      pool = shuffle(pool);
+
+      // Build exact requested count by cycling shuffled pool if desiredCount exceeds unique seed items
+      const finalQuestions = [];
+      for (let i = 0; i < desiredCount; i++) {
+        const base = pool[i % pool.length];
+        finalQuestions.push({
+          ...base,
+          instanceId: `${base.id}_${i + 1}`
+        });
+      }
+
+      // Sort by NEET subject order: Physics -> Chemistry -> Biology
+      const order = { Physics: 1, Chemistry: 2, Biology: 3 };
+      finalQuestions.sort((a, b) => order[a.subject] - order[b.subject]);
+
+      launchExamEngine(testName, finalQuestions, durationMins);
+    }
+
+    function launchCuratedTest(testId) {
+      const test = CURATED_SERIES.find(t => t.id === testId);
+      if (!test) return;
+      const qs = test.filterFn().map((q, idx) => ({ ...q, instanceId: `${q.id}_${idx}` }));
+      launchExamEngine(test.title, qs, test.duration);
+    }
+
+    // =========================================================================
+    // 6. NTA CBT EXAM ENGINE
+    // =========================================================================
+    function launchExamEngine(title, questions, durationMins) {
+      examState = {
+        title,
+        questions,
+        currentIndex: 0,
+        answers: new Array(questions.length).fill(null),
+        status: questions.map((_, idx) => idx === 0 ? "not-answered" : "not-visited"),
+        tempSelection: null,
+        secondsLeft: durationMins * 60
+      };
+
+      document.getElementById("exam-title-display").textContent = title;
+      document.getElementById("exam-shell").classList.add("active");
+
+      renderExamSubjectTabs();
+      renderQuestion();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        examState.secondsLeft--;
+        updateTimerDisplay();
+        if (examState.secondsLeft <= 0) {
+          clearInterval(timerInterval);
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const s = Math.max(0, examState.secondsLeft);
+      const hrs = String(Math.floor(s / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const secs = String(s % 60).padStart(2, "0");
+      const el = document.getElementById("exam-timer");
+      el.textContent = `${hrs}:${mins}:${secs}`;
+      el.classList.toggle("low", s < 300);
+    }
+
+    function renderExamSubjectTabs() {
+      const subjects = [...new Set(examState.questions.map(q => q.subject))];
+      const currentSubj = examState.questions[examState.currentIndex].subject;
+      document.getElementById("exam-subj-tabs").innerHTML = subjects.map(subj => `
+        <button class="exam-subj-tab ${subj === currentSubj ? "active" : ""}" onclick="jumpToSubject('${subj}')">${subj}</button>
+      `).join("");
+    }
+
+    function jumpToSubject(subj) {
+      const idx = examState.questions.findIndex(q => q.subject === subj);
+      if (idx !== -1) goToQuestion(idx);
+    }
+
+    function goToQuestion(idx) {
+      if (examState.status[idx] === "not-visited") {
+        examState.status[idx] = "not-answered";
+      }
+      examState.currentIndex = idx;
+      examState.tempSelection = examState.answers[idx];
+      renderExamSubjectTabs();
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const idx = examState.currentIndex;
+      const qObj = examState.questions[idx];
+
+      document.getElementById("q-number-label").textContent = `Question ${idx + 1} of ${examState.questions.length}`;
+      document.getElementById("q-chapter-label").textContent = `${qObj.subject} • ${qObj.chapter}`;
+      document.getElementById("q-text-display").textContent = qObj.q;
+
+      const letters = ["A", "B", "C", "D"];
+      document.getElementById("q-options-list").innerHTML = qObj.opts.map((opt, optIdx) => `
+        <button class="option-btn ${examState.tempSelection === optIdx ? "selected" : ""}" onclick="selectOption(${optIdx})">
+          <span class="opt-letter">${letters[optIdx]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      renderPalette();
+    }
+
+    function selectOption(optIdx) {
+      examState.tempSelection = optIdx;
+      renderQuestion();
+    }
+
+    function saveAndNext() {
+      const idx = examState.currentIndex;
+      if (examState.tempSelection !== null) {
+        examState.answers[idx] = examState.tempSelection;
+        examState.status[idx] = "answered";
+      } else {
+        examState.status[idx] = "not-answered";
+      }
+      nextQuestion();
+    }
+
+    function markForReviewAndNext() {
+      const idx = examState.currentIndex;
+      if (examState.tempSelection !== null) {
+        examState.answers[idx] = examState.tempSelection;
+        examState.status[idx] = "ans-marked";
+      } else {
+        examState.status[idx] = "marked";
+      }
+      nextQuestion();
+    }
+
+    function clearResponse() {
+      const idx = examState.currentIndex;
+      examState.tempSelection = null;
+      examState.answers[idx] = null;
+      examState.status[idx] = "not-answered";
+      renderQuestion();
+    }
+
+    function nextQuestion() {
+      const next = (examState.currentIndex + 1) % examState.questions.length;
+      goToQuestion(next);
+    }
+
+    function prevQuestion() {
+      const prev = (examState.currentIndex - 1 + examState.questions.length) % examState.questions.length;
+      goToQuestion(prev);
+    }
+
+    function renderPalette() {
+      let ans = 0, notAns = 0, notVis = 0, mark = 0;
+      examState.status.forEach(st => {
+        if (st === "answered") ans++;
+        else if (st === "not-answered") notAns++;
+        else if (st === "not-visited") notVis++;
+        else mark++;
+      });
+
+      document.getElementById("leg-ans").textContent = ans;
+      document.getElementById("leg-not-ans").textContent = notAns;
+      document.getElementById("leg-not-vis").textContent = notVis;
+      document.getElementById("leg-mark").textContent = mark;
+
+      document.getElementById("palette-grid").innerHTML = examState.questions.map((_, idx) => {
+        const st = examState.status[idx];
+        const cls = `st-${st}`;
+        const cur = idx === examState.currentIndex ? "current" : "";
+        return `<button class="pal-btn ${cls} ${cur}" onclick="goToQuestion(${idx})">${idx + 1}</button>`;
+      }).join("");
+    }
+
+    function confirmSubmitExam() {
+      const answeredCount = examState.answers.filter(a => a !== null).length;
+      if (confirm(`Submit test now? You have answered ${answeredCount} out of ${examState.questions.length} questions.`)) {
+        submitExam(false);
+      }
+    }
+
+    function submitExam(auto = false) {
+      clearInterval(timerInterval);
+      document.getElementById("exam-shell").classList.remove("active");
+
+      let correct = 0, wrong = 0, skipped = 0;
+      const reviewItems = examState.questions.map((q, idx) => {
+        const userAns = examState.answers[idx];
+        let outcome = "skipped";
+        if (userAns === null) {
+          skipped++;
+        } else if (userAns === q.ans) {
+          correct++;
+          outcome = "correct";
+        } else {
+          wrong++;
+          outcome = "wrong";
+        }
+        return { ...q, userAns, outcome };
+      });
+
+      const score = correct * 4 - wrong * 1;
+      const maxMarks = examState.questions.length * 4;
+      const attempted = correct + wrong;
+      const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
+
+      const record = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+        title: examState.title,
+        score,
+        maxMarks,
+        correct,
+        wrong,
+        skipped,
+        percentage: accuracy,
+        reviewItems
+      };
+
+      saveHistory(record);
+      switchView("analytics");
+      renderScorecard(record);
+    }
+
+    // =========================================================================
+    // 7. SCORECARD & ANALYTICS
+    // =========================================================================
+    function renderScorecard(record) {
+      const letters = ["A", "B", "C", "D"];
+      const container = document.getElementById("result-detail-container");
+
+      container.innerHTML = `
+        <div class="score-banner">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <span class="tag tag-full">Test Scorecard</span>
+              <h2 style="font-size:1.35rem; font-weight:800; margin-top:6px;">${record.title}</h2>
+            </div>
+            <button class="btn-secondary" onclick="document.getElementById('result-detail-container').innerHTML=''">Close Scorecard</button>
+          </div>
+
+          <div class="score-grid">
+            <div class="score-box">
+              <div class="stat-label">Total Score</div>
+              <div class="stat-val" style="color:var(--primary);">${record.score} / ${record.maxMarks}</div>
+            </div>
+            <div class="score-box">
+              <div class="stat-label">Correct (+4)</div>
+              <div class="stat-val" style="color:var(--biology);">${record.correct}</div>
+            </div>
+            <div class="score-box">
+              <div class="stat-label">Incorrect (-1)</div>
+              <div class="stat-val" style="color:var(--danger);">${record.wrong}</div>
+            </div>
+            <div class="score-box">
+              <div class="stat-label">Unattempted</div>
+              <div class="stat-val">${record.skipped}</div>
+            </div>
+            <div class="score-box">
+              <div class="stat-label">Accuracy</div>
+              <div class="stat-val">${record.percentage}%</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:14px;">Question-by-Question NCERT Solutions</h3>
+        ${record.reviewItems.map((item, i) => `
+          <div class="sol-card ${item.outcome}">
+            <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:8px; font-size:0.8rem; font-weight:700;">
+              <span>Q${i + 1}. ${item.subject} — ${item.chapter}</span>
+              <span style="text-transform:uppercase; color:${item.outcome === 'correct' ? 'var(--biology)' : item.outcome === 'wrong' ? 'var(--danger)' : 'var(--text-light)'};">
+                ${item.outcome === 'correct' ? '+4 Correct' : item.outcome === 'wrong' ? '-1 Incorrect' : '0 Unattempted'}
+              </span>
+            </div>
+            <div style="font-weight:600; margin-bottom:10px;">${item.q}</div>
+            <div style="font-size:0.88rem; color:var(--text-muted);">
+              Your Answer: <strong>${item.userAns !== null ? `${letters[item.userAns]}. ${item.opts[item.userAns]}` : "Not Attempted"}</strong> &nbsp;|&nbsp;
+              Correct Answer: <strong style="color:var(--biology);">${letters[item.ans]}. ${item.opts[item.ans]}</strong>
+            </div>
+            <div class="explanation-box"><strong>NCERT Concept:</strong> ${item.exp}</div>
+          </div>
+        `).join("")}
+      `;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderHistory() {
+      const history = getHistory();
+      const box = document.getElementById("history-list");
+
+      if (history.length === 0) {
+        box.innerHTML = `
+          <div class="empty-state">
+            <h3 style="font-size:1.05rem; color:var(--text); margin-bottom:6px;">No tests attempted yet</h3>
+            <p style="font-size:0.88rem; margin-bottom:16px;">Take a curated NEET mock or build a custom chapter test to see your analytics here.</p>
+            <button class="btn-primary" style="width:auto;" onclick="switchView('builder')">Create Custom Test</button>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = history.map((h, idx) => `
+        <div class="test-card" style="margin-bottom:12px; flex-direction:row; align-items:center; flex-wrap:wrap;">
+          <div>
+            <div style="font-size:0.78rem; color:var(--text-light); font-weight:600;">${h.date}</div>
+            <div style="font-size:1rem; font-weight:700;">${h.title}</div>
+            <div style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">
+              Score: <strong>${h.score}/${h.maxMarks}</strong> • Correct: ${h.correct} • Wrong: ${h.wrong} • Accuracy: ${h.percentage}%
+            </div>
+          </div>
+          <button class="btn-secondary" onclick='renderScorecard(getHistory()[${idx}])'>View Solutions</button>
+        </div>
+      `).join("");
+    }
+
+    function clearHistory() {
+      if (confirm("Clear all saved test history?")) {
+        localStorage.removeItem("medpulse_neet_history");
+        document.getElementById("result-detail-container").innerHTML = "";
+        renderHistory();
+        renderOverview();
+      }
+    }
+
+    // Initialize app
+    renderOverview();
+    renderSeriesCards("ALL");
+    renderBuilder();
+  </script>
+</body>
+</html>
